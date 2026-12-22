@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  name: spark-analytics-service
+  labels:
+    app: spark-analytics-service
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-analytics-service
+  template:
+    metadata:
+      labels:
+        app: spark-analytics-service
+    spec:
+      containers:
+        - name: spark-analytics-service
+          image: makklays/spark-analytics-service:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8097
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xmx1024m -Xms256m --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
+            - name: DB_JDBC_URL
+              value: "jdbc:postgresql://host.minikube.internal:5433/ms_analytics"
+            - name: SERVER_PORT
+              value: "8097"
+            - name: DB_HOST
+              value: "host.minikube.internal"
+            - name: DB_PORT
+              value: "5433"
+            - name: DB_NAME
+              value: "ms_analytics"
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: spark-analytics-secret
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: spark-analytics-secret
+                  key: DB_PASSWORD
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "host.minikube.internal:29092"
+            - name: LAKEHOUSE_PATH
+              value: "/tmp/spark_lakehouse"
+          resources:
+            requests:
+              memory: "768Mi"
+              cpu: "250m"
+            limits:
+              memory: "1536Mi"
+              cpu: "1000m"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8097
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8097
+            initialDelaySeconds: 10
+            periodSeconds: 10
