@@ -23,6 +23,10 @@ fun Application.configureExposed() {
     }
 
     val dbConfig = environment.config.config("postgres")
+    val resolvedUrl = dotenv["DB_JDBC_URL"]
+        ?: System.getenv("DB_JDBC_URL")
+        ?: "jdbc:postgresql://${dbConfig.property("host").getString()}:${dbConfig.property("port").getString()}/${dbConfig.property("name").getString()}"
+
     val dbPassword = dotenv["DB_PASSWORD"]
         ?: System.getenv("DB_PASSWORD")
         ?: dbConfig.propertyOrNull("password")?.getString()
@@ -31,7 +35,7 @@ fun Application.configureExposed() {
     println("DEBUG DB_PASSWORD length: ${dbPassword.length}, workDir: ${System.getProperty("user.dir")}")
 
     val hikariConfig = HikariConfig().apply {
-        jdbcUrl = dbConfig.property("url").getString()
+        jdbcUrl = resolvedUrl
         driverClassName = "org.postgresql.Driver"
         username = dbConfig.property("user").getString()
         password = dbPassword

@@ -1,0 +1,15 @@
+
+cd ~/IdeaProjects/kotlin-spark-analytics-service
+
+# 1. Переключаем Docker на внутренний демон Minikube
+eval $(minikube docker-env)
+
+# 2. Собираем образ spark-analytics-service
+docker build -t makklays/spark-analytics-service:latest .
+
+# 3. Применяем secret, service и deployment
+kubectl apply -f k8s/
+
+# 4. Наблюдаем за запуском нового пода (нажми Ctrl+C, когда станет 1/1 Running)
+kubectl get pods -l app=spark-analytics-service -w
+

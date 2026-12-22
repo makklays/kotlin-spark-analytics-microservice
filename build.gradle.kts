@@ -46,7 +46,6 @@ dependencies {
     implementation("io.ktor:ktor-server-config-yaml-jvm:$ktorVersion")
 
     // status pages
-    implementation("io.github.cdimascio:dotenv-kotlin:6.4.1")
     implementation("io.ktor:ktor-server-status-pages-jvm:$ktorVersion")
 }
 

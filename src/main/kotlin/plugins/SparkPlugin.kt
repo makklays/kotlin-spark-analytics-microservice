@@ -24,10 +24,11 @@ import kotlin.concurrent.thread
 
 fun Application.configureSpark() {
     val kafkaConfig = environment.config.config("kafka")
+    val bootstrapServers = System.getenv("KAFKA_BOOTSTRAP_SERVERS")
+        ?: "${kafkaConfig.property("host").getString()}:${kafkaConfig.property("port").getString()}"
+
     val topicsConfig = kafkaConfig.config("topics")
     val sparkConfig = environment.config.config("spark")
-
-    val bootstrapServers = kafkaConfig.property("bootstrapServers").getString()
     val topics = listOf(
         topicsConfig.property("transactions").getString(),
         topicsConfig.property("currencyUpdates").getString(),
