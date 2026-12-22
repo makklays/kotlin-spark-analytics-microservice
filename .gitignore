@@ -40,3 +40,10 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+### IDE & Local ###
+.idea/
+*.iml
+.env
+k8s/secret.yml
+spark-warehouse/
+derby.log
