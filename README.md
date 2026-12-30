@@ -1,4 +1,4 @@
-# Project Spark Analytics - Kotlin
+# Project Spark Analytics - Kotlin + Ktor
 
 <p align="left">
     <img src="./doc/images/spark-1.jpeg" width="400" />
